@@ -9,7 +9,10 @@ import pickle
 import sys
 from tqdm import trange
 
-save_dir = f"../keywords/imagenet"
+# Resolve paths from the repo root so the script works from any directory.
+repo_root = os.path.dirname(os.path.dirname(os.path.realpath(__file__)))
+
+save_dir = os.path.join(repo_root, "keywords", "imagenet")
 os.makedirs(save_dir, exist_ok=True)
 out = open(os.path.join(save_dir, "imagenet_base.csv"), "w")
 out.write("title\tfilepath\tlabel\n")
@@ -236,7 +239,8 @@ openai_classnames = [
     "bolete", "corn cob", "toilet paper"
 ]
 
-imagenet_dir = "../datasets/imagenet/train"
+imagenet_rel_dir = os.path.join("datasets", "imagenet", "train")
+imagenet_dir = os.path.join(repo_root, imagenet_rel_dir)
 
 list_folders = [name for name in os.listdir(imagenet_dir) if os.path.isdir(os.path.join(imagenet_dir, name))]
 list_folders = sorted(list_folders)
@@ -245,12 +249,12 @@ print(list_folders)
 print(len(list_folders))
 for i in trange(1000):
     folder_name, class_name = list_folders[i], openai_classnames[i]
-    curr_path = os.path.join(f'../datasets/imagenet/train', folder_name)
+    curr_path = os.path.join(imagenet_dir, folder_name)
     all_files = os.listdir(curr_path)
     tot_fils = 0
     for file in all_files:
         tot_fils += 1
-        fp = os.path.join(curr_path[3:], file)
+        fp = os.path.join(imagenet_rel_dir, folder_name, file)
         caption = f"a photo of a {class_name}."
         out.write("%s\t%s\t%s\n" % (caption, fp, i))
 out.close()
